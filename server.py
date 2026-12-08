@@ -35,7 +35,11 @@ def write_and_read_file(size_mb):
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         query = parse_qs(urlparse(self.path).query)
-        mb = int(query.get("mb", [DEFAULT_MB])[0])
+        try:
+            mb = int(query.get("mb", [DEFAULT_MB])[0])
+        except ValueError:
+            self.send_error(400, "mb precisa ser um inteiro")
+            return
 
         bytes_read = write_and_read_file(mb)
 
